@@ -1,0 +1,69 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: kube-system-redirect-https@kubernetescrd
+  labels:
+    app: trek
+  name: trek-http
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: trek.bizoft.id
+    http:
+      paths:
+      - backend:
+          service:
+            name: trek
+            port:
+              number: 3000
+        path: /
+        pathType: ImplementationSpecific
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+  labels:
+    app: trek
+  name: trek-https
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: trek.bizoft.id
+    http:
+      paths:
+      - backend:
+          service:
+            name: trek
+            port:
+              number: 3000
+        path: /
+        pathType: ImplementationSpecific
+  tls:
+  - hosts:
+    - trek.bizoft.id
+    secretName: trek-bizoft-id-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  labels:
+    app: trek
+  name: trek-bizoft-id-cert
+  namespace: default
+spec:
+  commonName: trek.bizoft.id
+  dnsNames:
+  - trek.bizoft.id
+  duration: 2160h
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  renewBefore: 360h
+  secretName: trek-bizoft-id-cert
