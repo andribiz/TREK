@@ -21,8 +21,8 @@ All namespaced resources target `namespace: default`:
 - **Hostname / public URL:** default `trek.bizoft.id`. To change it, update:
   - `trek.yaml`: `APP_URL` and `ALLOWED_ORIGINS` (`https://<hostname>`)
   - `ingress.yaml`: `rules[].host`, `tls[].hosts[]`, `tls[].secretName`, `Certificate.metadata.name`, `Certificate.spec.commonName`, `Certificate.spec.dnsNames[]`, and `Certificate.spec.secretName`
-- **PVC sizes & storage class:** `trek-data` (`5Gi`) mounted at `/app/data` and `trek-uploads` (`10Gi`) mounted at `/app/uploads`, both `ReadWriteOnce` using `storageClassName: local-path` with `argocd.argoproj.io/sync-options: Delete=false,Prune=false`.
-  - If your cluster uses `ssd-local-path` (also present in `k3s-ops`), update `storageClassName` in `trek.yaml`.
+- **PVC sizes & storage class:** `trek-data` (`5Gi`) mounted at `/app/data` and `trek-uploads` (`10Gi`) mounted at `/app/uploads`, both `ReadWriteOnce` using `storageClassName: ssd-local-path` with `argocd.argoproj.io/sync-options: Delete=false,Prune=false`.
+  - `ssd-local-path` and `hdd-local-path` are the storage classes defined in `k3s-ops`; switch to `hdd-local-path` there if you prefer spinning disks.
   - If you need to pin scheduling to a specific node (for example `node-biz` as in other `k3s-ops` apps), add `spec.template.spec.affinity.nodeAffinity` to the Deployment in `trek.yaml`.
 - **Resources:** requests `100m` CPU / `256Mi` memory; limits `500m` CPU / `512Mi` memory (matching the upstream Helm chart defaults).
 - **Runtime environment:** `NODE_ENV=production`, `PORT=3000`, `APP_URL=https://trek.bizoft.id`, `ALLOWED_ORIGINS=https://trek.bizoft.id`, `TRUST_PROXY=1`, `FORCE_HTTPS=true`.
